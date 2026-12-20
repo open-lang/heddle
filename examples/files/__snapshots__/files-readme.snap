@@ -1,0 +1,20 @@
+".
+  name ▲                     size kind  ┌─ README.md ────────────┐
+  a.txt                      10 B file  │contents of ./README.md │
+  lib/                            dir   │                        │
+› README.md                  2 kB file  │                        │
+  zeta.log                   4 MB file  └────────────────────────┘
+4 entries · ? for keys
+
+
+
+
+
+
+
+
+
+
+
+
+"

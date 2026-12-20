@@ -1,0 +1,14 @@
+"╭─ Release ────────────────────────────────────────────────╮
+│ ✓ build    ████████████████████████████████ 100% done    │
+│ ✓ test     ████████████████████████████████ 100% done    │
+│ ✗ lint     ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░   0% failed  │
+│ ✓ package  ████████████████████████████████ 100% done    │
+│ ✓ publish  ████████████████████████████████ 100% done    │
+╰──────────────────────────────────────────────────────────╯
+progress 1/4 package step 1                                │
+progress 2/4 package step 2                                │
+progress 3/4 package step 3                                │
+progress 4/4 package step 4                                │
+progress 1/2 publish step 1                                │
+progress 2/2 publish step 2                                ┃
+4 of 5 done · 1 failed · r to retry · q to quit"

@@ -1,0 +1,3 @@
+.build/
+*.hdl
+!tests/fixtures/*.hdl
