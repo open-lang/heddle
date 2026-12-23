@@ -254,6 +254,22 @@ fn shrink_failing_fuzz_actions(program, options, actions, kind, budget) = {
     current
 }
 
+// What a terminal would act on if a report printed it raw: the C0 and C1
+// controls (line breaks and tabs aside), DEL, and the bidi marks and overrides.
+fn is_terminal_control(code) = (code < 0x20 && code != 0x09 && code != 0x0A) || (code >= 0x7F && code <= 0x9F) || code == 0x061C || code == 0x200E || code == 0x200F || (code >= 0x202A && code <= 0x202E) || (code >= 0x2066 && code <= 0x2069)
+
+let HEX_DIGITS = "0123456789abcdef"
+
+fn hex_of(number) = if number < 16 => HEX_DIGITS[number] else => hex_of(number / 16) + HEX_DIGITS[number % 16]
+
+// `source` with each control character written as its `\u{…}` escape:
+// inside a string literal it is the same text, and printing it does
+// nothing to the terminal (`meta.lit` escapes only line breaks and tabs).
+fn escape_terminal_controls(source) = join(map(str.chars(source), (character) => {
+    let code = str.char_code(character)
+    if is_terminal_control(code) => "\\u{" + hex_of(code) + "}" else => character
+}), "")
+
 fn fuzz_action_to_test_code(action) = {
     let kind = action.do
     if kind == DO_PRESS => "press(" + meta.lit(action.chord) + ")"
@@ -288,7 +304,7 @@ share fn fuzz_report(program, opts = #{}) = {
             let small = shrink_failing_fuzz_actions(program, drive_options, failing, failure.kind, opts.shrink_budget ?? DEFAULT_SHRINK_BUDGET)
             let shrunk_failure = run_fuzz_session(program, drive_options, small)
             let reported = shrunk_failure ?? failure
-            let code = "drive(P, " + meta.lit({ size: drive_options.size }) + ")" + join(map(small, (action) => "\n    |> " + fuzz_action_to_test_code(action)), "")
+            let code = escape_terminal_controls("drive(P, " + meta.lit({ size: drive_options.size }) + ")" + join(map(small, (action) => "\n    |> " + fuzz_action_to_test_code(action)), ""))
             return { ok: false, rounds: round_index + 1, steps: steps, failure: { round: round_index, seed: seed, kind: reported.kind, message: reported.message, steps: small, shrunk_from: len(failing), code: code } }
         }
     }
@@ -301,6 +317,6 @@ share fn fuzz(program, opts = #{}) = {
     let report = fuzz_report(program, opts)
     if report.ok => return report.rounds * report.steps
     let failure = report.failure
-    refuse("heddle.fuzz: " + failure.kind + " after " + to_string(len(failure.steps)) + " steps (shrunk from " + to_string(failure.shrunk_from) + ", round " + to_string(failure.round) + ", seed " + to_string(failure.seed) + "):\n  " + failure.message + "\nreproduce with:\n  " + failure.code)
+    refuse("heddle.fuzz: " + failure.kind + " after " + to_string(len(failure.steps)) + " steps (shrunk from " + to_string(failure.shrunk_from) + ", round " + to_string(failure.round) + ", seed " + to_string(failure.seed) + "):\n  " + escape_terminal_controls(failure.message) + "\nreproduce with:\n  " + failure.code)
     0
 }
