@@ -441,9 +441,7 @@ use lib.replay { verify_recording, read_recording, replay_file }
 use examples.counter.app { PROGRAM as COUNTER }
 
 test "the real loop records a session that replays to the same screen" {
-    let _d = fs.create_dir_all(".build")
-    let path = ".build/engine-counter.hdl"
-    let _r = fs.remove_file(path)
+    let path = fs.join([os.temp_dir(), "heddle-engine-counter-" + crypto.random_hex(4) + ".hdl"])
     let events = [{ type: "key", key: "+" }, { type: "key", key: "+" }, { type: "paste", text: "ignored" }, { type: "resize", cols: 50, rows: 12 }, { type: "key", key: "-" }, { type: "key", key: "+" }, { type: "key", key: "q" }]
     let backend = headless_backend(40, 10, events, #{ "TERM": "xterm-256color", "HEDDLE_RECORD": path, "LANG": "C.UTF-8" })
     let code = run(map_set(COUNTER, "mode", "fullscreen"), { backend: backend, exit: false, args: [] })
@@ -454,6 +452,7 @@ test "the real loop records a session that replays to the same screen" {
     let session = replay_file(COUNTER, path)
     assert(str.contains(screen_text(session), "Count: 2"), screen_text(session))
     assert(is_ok(verify_recording(COUNTER, path)))
+    let _r = fs.remove_file(path)
 }
 
 test "an effect list may hold () for nothing" {

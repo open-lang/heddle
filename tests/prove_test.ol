@@ -2,7 +2,7 @@
 use lib.view { box, column, row, text, list_view, input, button, dialog, status_line }
 use lib.keys { key }
 use lib.effects { cmd, quit }
-use lib.message { msg }
+use lib.message { msg, refuse }
 use lib.components.list { list_move }
 use lib.components.input { input_state, input_edit }
 use lib.test { drive, press, type, paste, settle, screen_text, snapshot, model, driver_of }
@@ -69,6 +69,21 @@ test "the fuzzer finds a raise and shrinks it to the steps that matter" {
     assert_eq(chords[len(chords) - 1], "enter")
     assert(str.contains(failure.code, "|> press(\"enter\")"))
     assert(is_err(attempt(() => fuzz(BUGGY, { rounds: 30, steps: 30, seed: 5 }))))
+}
+
+test "the fuzzer's report writes control characters as escapes" {
+    // breaks on the hostile paste that clears the screen and sets the title
+    fn break_on_escape(app_model, message) = if str.contains(show(message.arg), "\u{1b}]0;") => refuse("got " + show(message.arg)) else => (app_model, [])
+    let fragile = { init: (args) => (#{}, []), view: (app_model) => text("t", "x"), update: break_on_escape, on_paste: "pasted" }
+    let options = { rounds: 200, steps: 30, seed: 5 }
+    let report = fuzz_report(fragile, options)
+    assert(!report.ok)
+    assert(str.contains(report.failure.code, "|> paste(\"\\u{1b}[2J\\u{1b}[H\\u{1b}]0;pwned\\u{7}\")"), report.failure.code)
+    let raised = match attempt(() => fuzz(fragile, options)) { Err(error) => show(error), Ok(steps) => "" }
+    assert(str.contains(raised, "reproduce with:"))
+    assert(str.contains(raised, "got \\u{1b}[2J"))
+    assert(!str.contains(raised, "\u{1b}"))
+    assert(!str.contains(raised, "\u{7}"))
 }
 
 test "the real loop gives the terminal back after any session, a raise included" {
@@ -161,8 +176,7 @@ test "a snapshot pins the screen" {
 }
 
 test "a recording replays to the same model and screen" {
-    let path = ".build/prove-session.hdl"
-    let _d = fs.create_dir_all(".build")
+    let path = fs.join([os.temp_dir(), "heddle-prove-session-" + crypto.random_hex(4) + ".hdl"])
     let recording = open_recording(path, { program: "list", size: [40, 8], mode: "fullscreen", caps: { depth: "256" }, args: [], clock: 0 })
     // the first turn answers the boot's command (id 1), then keys
     append_recording_batch(recording, 5, [{ src: "fx", answer: { id: 1, kind: "done", ok: true, value: "one\ntwo\nthree\n", stdout: "one\ntwo\nthree\n", code: 0 } }])
@@ -174,6 +188,7 @@ test "a recording replays to the same model and screen" {
     close_recording(recording, 0, screen_text(session), ())
     assert(is_ok(verify_recording(SOUND, path)))
     let test_source = replay_test_source(path, "tests.prove_test", "SOUND")
-    assert(str.contains(test_source, "replay_file(SOUND, \".build/prove-session.hdl\")"))
+    assert(str.contains(test_source, "replay_file(SOUND, " + meta.lit(path) + ")"))
     assert(str.contains(test_source, "assert_eq(screen_text(s), "))
+    let _r = fs.remove_file(path)
 }

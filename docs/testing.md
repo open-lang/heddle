@@ -185,7 +185,9 @@ reproduce with:
 ```
 
 Sessions are generated from the seed alone, so a failure reproduces
-exactly. `fuzz_report` answers the report without failing.
+exactly. Control characters in the report are written as escapes
+(`\u{1b}`), so a hostile paste does nothing to the terminal that prints
+it. `fuzz_report` answers the report without failing.
 
 ## The size sweep
 

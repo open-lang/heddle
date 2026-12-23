@@ -50,7 +50,9 @@ test "a stream answers line by line, then done" {
 
 test "a cancel ends the command and everything it started" {
     let inbox = chan.new()
-    let marker = "31.4159265"
+    // digits of this run's own: pgrep looks at every process on the
+    // machine, another run of this test included
+    let marker = "31." + join(map(str.chars(crypto.random_hex(4)), (digit) => to_string(str.char_code(digit))), "")
     let handles = perform_effect_request({ id: 4, fx: cmd("long", ["sh", "-c", "sleep " + marker + " & sleep " + marker + "; echo never"]) }, inbox, #{})
     time.sleep(300)
     assert(is_process_running(marker))
@@ -88,10 +90,11 @@ test "a task answers its value, or its raise as an error" {
 }
 
 test "the platform copier: the first tool that runs takes the text; none is unsupported" {
-    let _d = fs.create_dir_all(".build")
-    let copied_with = copy_to_system_clipboard("copied text", [["heddle-no-such-copier"], ["sh", "-c", "cat > .build/clip.txt"]])
+    let path = fs.join([os.temp_dir(), "heddle-clip-" + crypto.random_hex(4) + ".txt"])
+    let copied_with = copy_to_system_clipboard("copied text", [["heddle-no-such-copier"], ["sh", "-c", "cat > \"$1\"", "sh", path]])
     assert_eq(copied_with, Ok("sh"))
-    assert_eq(unwrap(fs.read_file(".build/clip.txt")), "copied text")
+    assert_eq(unwrap(fs.read_file(path)), "copied text")
+    let _r = fs.remove_file(path)
     let none = copy_to_system_clipboard("x", [["heddle-no-such-copier"]])
     assert(is_err(none))
     assert(str.starts_with(match none { Err(e) => e, Ok(v) => "" }, "unsupported"))
