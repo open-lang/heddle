@@ -87,4 +87,4 @@ share use lib.layout { layout, measure, focus_order, placement }
 share use lib.leaf { table_widths, table_hscroll, item_words, item_text, cell_spans }
 
 /// The version of this package.
-share let VERSION = "0.2.0"
+share let VERSION = "0.2.1"
