@@ -38,7 +38,7 @@ from the key table.
 
 ## Getting started
 
-Heddle needs olang 1.1.3 or newer.
+Heddle needs olang 1.2.0 or newer.
 
 ```bash
 otc add open-lang/heddle
