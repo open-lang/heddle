@@ -18,7 +18,7 @@
 
 use lib.engine { new_runtime, boot_runtime, run_runtime_turn, drain_runtime_output }
 use lib.test { drive, screen_text, driver_of }
-use lib.vt { feed_terminal_emulator, resize_terminal_emulator }
+use lib.vt as emulator { feed_terminal_emulator, resize_terminal_emulator }
 use lib.message { refuse }
 
 // The number a recording's header carries under `heddle`.

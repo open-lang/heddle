@@ -14,7 +14,7 @@ use lib.run { run, keys_path }
 use lib.backend { headless_backend, headless_log, tty_event }
 use lib.test { driver_of as lib_driver, bytes_written as lib_written }
 use lib.view { progress as progress_view }
-use lib.vt { new_terminal_emulator, feed_terminal_emulator, emulator_screen_grid }
+use lib.vt as emulator { new_terminal_emulator, feed_terminal_emulator, emulator_screen_grid }
 use lib.render_cells { grid_text }
 use lib.theme { theme }
 

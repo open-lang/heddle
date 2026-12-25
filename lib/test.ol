@@ -32,7 +32,7 @@
 
 use lib.engine { new_runtime, boot_runtime, run_runtime_turn, drain_all_runtime_output, finish_runtime, boot_problems }
 use lib.render_cells { grid_text, grid_style_text, grid_row_text }
-use lib.vt { new_terminal_emulator, feed_terminal_emulator, emulator_screen_grid, resize_terminal_emulator }
+use lib.vt as emulator { new_terminal_emulator, feed_terminal_emulator, emulator_screen_grid, resize_terminal_emulator }
 use lib.view { find_key, prop, role_of, key_of }
 use lib.layout { placement, focus_order }
 use lib.message { refuse, message_of, is_record_value }

@@ -3,7 +3,7 @@
 use lib.view { box, column, row, text, list_view, table_view, input }
 use lib.layout { layout }
 use lib.render_cells { paint_frame_to_grid, new_cell_grid, grid_text, grid_change_bytes, style_change_sequence, inline_exit_bytes }
-use lib.vt { new_terminal_emulator, feed_terminal_emulator, emulator_screen_grid, resize_terminal_emulator }
+use lib.vt as emulator { new_terminal_emulator, feed_terminal_emulator, emulator_screen_grid, resize_terminal_emulator }
 use lib.theme { DEFAULT_THEME, theme, theme_context, painted_colors, style_bg, pack_style, BOLD, UNDERLINE, REVERSE_VIDEO }
 
 let TRUECOLOR_DARK = theme_context(DEFAULT_THEME, "dark", "truecolor")
